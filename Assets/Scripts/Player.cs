@@ -10,7 +10,6 @@ public class Player : MonoBehaviour
     private Rigidbody2D rb;
     private CapsuleCollider2D capsuleCollider;
 
-    private readonly Collider2D[] overlaps = new Collider2D[4];
     private Vector2 direction;
 
     private bool grounded;
@@ -28,7 +27,7 @@ public class Player : MonoBehaviour
 
     private void OnEnable()
     {
-        InvokeRepeating(nameof(AnimateSprite), 1f/12f, 1f/12f);
+        InvokeRepeating(nameof(AnimateSprite), 1f / 12f, 1f / 12f);
     }
 
     private void OnDisable()
@@ -55,11 +54,11 @@ public class Player : MonoBehaviour
         size.y += skinWidth;
         size.x /= 2f;
 
-        int amount = Physics2D.OverlapBoxNonAlloc(transform.position, size, 0f, overlaps);
+        Collider2D[] hits = Physics2D.OverlapBoxAll(transform.position, size, 0f);
 
-        for (int i = 0; i < amount; i++)
+        for (int i = 0; i < hits.Length; i++)
         {
-            GameObject hit = overlaps[i].gameObject;
+            GameObject hit = hits[i].gameObject;
 
             if (hit.layer == LayerMask.NameToLayer("Ground"))
             {
@@ -67,7 +66,7 @@ public class Player : MonoBehaviour
                 grounded = hit.transform.position.y < (transform.position.y - 0.5f + skinWidth);
 
                 // Turn off collision on platforms the player is not grounded to
-                Physics2D.IgnoreCollision(overlaps[i], capsuleCollider, !grounded);
+                Physics2D.IgnoreCollision(hits[i], capsuleCollider, !grounded);
             }
             else if (hit.layer == LayerMask.NameToLayer("Ladder"))
             {
@@ -78,24 +77,33 @@ public class Player : MonoBehaviour
 
     private void SetDirection()
     {
-        if (climbing) {
+        if (climbing)
+        {
             direction.y = Input.GetAxis("Vertical") * moveSpeed;
-        } else if (grounded && Input.GetButtonDown("Jump")) {
+        }
+        else if (grounded && Input.GetButtonDown("Jump"))
+        {
             direction = Vector2.up * jumpStrength;
-        } else {
+        }
+        else
+        {
             direction += Physics2D.gravity * Time.deltaTime;
         }
 
         direction.x = Input.GetAxis("Horizontal") * moveSpeed;
 
         // Prevent gravity from building up infinitely
-        if (grounded) {
+        if (grounded)
+        {
             direction.y = Mathf.Max(direction.y, -1f);
         }
 
-        if (direction.x > 0f) {
+        if (direction.x > 0f)
+        {
             transform.eulerAngles = Vector3.zero;
-        } else if (direction.x < 0f) {
+        }
+        else if (direction.x < 0f)
+        {
             transform.eulerAngles = new Vector3(0f, 180f, 0f);
         }
     }
@@ -115,11 +123,13 @@ public class Player : MonoBehaviour
         {
             spriteIndex++;
 
-            if (spriteIndex >= runSprites.Length) {
+            if (spriteIndex >= runSprites.Length)
+            {
                 spriteIndex = 0;
             }
 
-            if (spriteIndex > 0 && spriteIndex <= runSprites.Length) {
+            if (spriteIndex > 0 && spriteIndex <= runSprites.Length)
+            {
                 spriteRenderer.sprite = runSprites[spriteIndex];
             }
         }
@@ -138,5 +148,4 @@ public class Player : MonoBehaviour
             GameManager.Instance.LevelFailed();
         }
     }
-
 }
